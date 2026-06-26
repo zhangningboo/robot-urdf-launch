@@ -11,35 +11,26 @@ RUN sed -i 's@//.*archive.ubuntu.com@//mirrors.tuna.tsinghua.edu.cn@g' /etc/apt/
 RUN apt-get install -y vim openssh-server sudo \
     && useradd -m ubuntu -s /bin/bash \
     && adduser ubuntu sudo \
-    && echo "ubuntu ALL=(ALL) NOPASSWD:ALL" | tee /etc/sudoers \
+    && echo "ubuntu ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ubuntu \
+    && chmod 0440 /etc/sudoers.d/ubuntu \
     && echo 'root:ubuntu' | chpasswd \
     && echo 'ubuntu:ubuntu' | chpasswd \
-    && echo 'Port 22\nPermitRootLogin yes\nPasswordAuthentication yes' >> /etc/ssh/sshd_config
+    && echo 'Port 22\nPermitRootLogin no\nPasswordAuthentication yes' >> /etc/ssh/sshd_config
 
 # 基础工具
-RUN apt-get install -y iputils* net-tools build-essential vim git git-lfs zsh lsb-release locales bash-completion
-
-# GUI
-RUN apt-get install -y packagekit-gtk3-module libasound2 libdbus-glib-1-2 \
-    xvfb \
-    x11vnc \
-    fluxbox \
-    supervisor \
-    wget \
-    curl \
-    git \
-    python3-pip
+RUN apt-get install -y tini curl gnupg2 iputils-ping net-tools build-essential vim git git-lfs zsh lsb-release locales bash-completion
 
 # ROS2源
-RUN apt-get install -y curl gnupg2 \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     && curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://mirrors.ustc.edu.cn/ros2/ubuntu $(lsb_release -sc) main" | tee /etc/apt/sources.list.d/ros2.list > /dev/null \
     && apt-get update && apt-get install -y locales \
     && locale-gen en_US en_US.UTF-8 \
-    && update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 \
-    && echo "export LANG=en_US.UTF-8" >> /etc/profile \
-    && echo "TZ='Asia/Shanghai'; export TZ" >> /etc/profile
-ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8
+    && update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
+
+ENV LANG=en_US.UTF-8
+ENV LC_ALL=en_US.UTF-8
+ENV TZ=Asia/Shanghai
 
 # 安装ROS
 RUN apt-get install -y python3-colcon-common-extensions ros-humble-ros-base \
@@ -65,7 +56,7 @@ RUN apt-get autoremove \
 
 USER ubuntu
 WORKDIR /home/ubuntu
-ADD .gitconfig /home/ubuntu/
+COPY .gitconfig /home/ubuntu/
 RUN git clone https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh \
     && git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions \
     && git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting \
@@ -79,4 +70,4 @@ RUN git clone https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh \
 
 EXPOSE 22 8765
 
-ENTRYPOINT ["/entrypoint.sh"]
+ENTRYPOINT ["/usr/bin/tini", "--", "/entrypoint.sh"]
