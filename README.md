@@ -17,9 +17,18 @@ $ podman run -d \
 
 $ podman exec -it ros2-humble-foxglove-gui zsh
 
+# terminal 1
+$ cd /robot_urdf_ws/src/robot-urdf-launch
+$ python3 -m http.server
+
+# terminal 2
 $ pushd /robot_urdf_ws
 $ colcon build
 $ source install/setup.zsh
 $ ros2 launch robot_urdf_launch urdf.launch.py
+# or
+$ ros2 launch robot_urdf_launch urdf.launch.py model:=urdf/fr3_franka_hand.urdf
+ros2 launch robot_urdf_launch urdf.launch.py model:=urdf/galbot_one_golf.urdf
+
 ```
 ![foxglove](assets/foxglove-galbot-g1.png)
