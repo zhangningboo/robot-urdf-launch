@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(galbot_urdf_launch)
+project(robot_urdf_launch)
 
 find_package(ament_cmake REQUIRED)
 

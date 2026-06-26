@@ -1,11 +1,7 @@
-# FROM registry.cn-hangzhou.aliyuncs.com/zhangningboo/linux_amd64_cuda:13.0.2-cudnn-devel-ubuntu22.04
 FROM registry.cn-hangzhou.aliyuncs.com/zhangningboo/linux_arm64_v8_ubuntu:22.04
 
 # 取消交互操作
 ARG DEBIAN_FRONTEND=noninteractive
-# nvidia-container-runtime
-ENV NVIDIA_VISIBLE_DEVICES ${NVIDIA_VISIBLE_DEVICES:-all}
-ENV NVIDIA_DRIVER_CAPABILITIES ${NVIDIA_DRIVER_CAPABILITIES:+$NVIDIA_DRIVER_CAPABILITIES,}graphics
 
 RUN sed -i 's@//.*archive.ubuntu.com@//mirrors.tuna.tsinghua.edu.cn@g' /etc/apt/sources.list \
     && sed -i 's@//.*ports.ubuntu.com@//mirrors.tuna.tsinghua.edu.cn@g' /etc/apt/sources.list \
